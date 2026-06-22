@@ -3,11 +3,14 @@
 
 #include "shape.h"
 
-typedef struct {
-    Shape base; // Inherit Shape
+/* 派生类 Circle 继承自 Shape
+ * 宏自动生成：typedef struct { Shape base; ... } Circle;
+ */
+OOC_CLASS_BEGIN(Circle, Shape)
     int radius;
-} Circle;
+OOC_CLASS_END(Circle)
 
-void Circle_Init(Circle* self, int x, int y, int radius);
+/* 构造函数声明 */
+OOC_DECLARE_CONSTRUCTOR(Circle, (Circle* self, int x, int y, int radius))
 
 #endif

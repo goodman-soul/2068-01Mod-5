@@ -1,39 +1,33 @@
 #include "shape.h"
 #include <stdio.h>
 
-// Default Implementations
-
-static void default_draw_impl(void* self_ptr) {
-    Shape* self = (Shape*)self_ptr;
+/*
+ * 默认方法实现
+ * 开发者写实际逻辑，宏处理函数签名
+ */
+OOC_DEFINE_DEFAULT_IMPL(Shape, void, Draw, (Shape* self)) {
     printf("Shape[基类] 位于 (%d, %d)\n", self->x, self->y);
 }
 
-// Note: We return void* or use a wrapper to handle the return type mismatch in a raw void(*)(void*) array,
-// but for this implementation we will cast the function pointer at the call site.
-// Ths implementation must match the signature expected by the caller after casting.
-static double default_area_impl(Shape* self) {
+OOC_DEFINE_DEFAULT_IMPL(Shape, double, Area, (Shape* self)) {
+    (void)self;
     return 0.0;
 }
 
+/*
+ * 构造函数
+ * 开发者写成员初始化，宏处理 vtable 填充
+ */
 void Shape_Init(Shape* self, int x, int y) {
     self->x = x;
     self->y = y;
-    // Initialize vtable
-    self->vtable[SHAPE_DRAW] = default_draw_impl;
-    
-    // We cast to void(*)(void*) to store in the array.
-    // This is safe as long as we cast it back correctly before calling.
-    self->vtable[SHAPE_AREA] = (void (*)(void*))default_area_impl;
+    /* 宏自动生成所有 vtable 条目的初始化 */
+    OOC_INIT_VTABLE(Shape)
 }
 
-void Shape_Draw(Shape* self) {
-    // Determine the function
-    Shape_Draw_Fn fn = (Shape_Draw_Fn)self->vtable[SHAPE_DRAW];
-    fn(self);
-}
-
-double Shape_Area(Shape* self) {
-    // Determine the function
-    Shape_Area_Fn fn = (Shape_Area_Fn)self->vtable[SHAPE_AREA];
-    return fn(self);
-}
+/*
+ * 多态方法分发
+ * 宏自动生成从 vtable 查找并调用的代码
+ */
+OOC_DEFINE_VOID_METHOD(Shape, Draw, (Shape* self))
+OOC_DEFINE_METHOD(Shape, double, Area, (Shape* self))
